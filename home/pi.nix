@@ -5,7 +5,7 @@
   ...
 }:
 let
-  authSeed = lib.genAttrs [ "opencode-go" ] (name: {
+  authSeed = lib.genAttrs [ "opencode-go" "google" ] (name: {
     type = "api_key";
     key = "!sops -d --extract '[\"${name}\"]' ${../secrets/pi.yaml}";
   });
