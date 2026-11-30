@@ -31,6 +31,7 @@ in
 
   home.activation.pi = lib.hm.dag.entryAfter [ "linkGeneration" ] ''
     ${mergeInto "settings.json" ".[0] * .[1]" ./pi/settings.json}
+    ${mergeInto "models.json" ".[0] * .[1]" ./pi/models.json}
     ${mergeInto "auth.json" ".[0] + .[1]" (
       (pkgs.formats.json { }).generate "pi-auth-seed.json" authSeed
     )}

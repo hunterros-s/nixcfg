@@ -1,0 +1,13 @@
+{
+  "$schema": "https://pi.dev/schemas/models.schema.json",
+  "providers": {
+    "local": {
+      "baseUrl": "http://arch:8000/v1",
+      "api": "openai-completions",
+      "apiKey": "local",
+      "models": [
+        { "id": "inkling 2 mini", "contextWindow": 113664 }
+      ]
+    }
+  }
+}
