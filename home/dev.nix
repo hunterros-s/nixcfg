@@ -21,8 +21,7 @@ in
 
   programs.claude-code = {
     enable = true;
-    # nixos-26.05 lags far behind upstream; track unstable instead.
-    package = unstable.claude-code;
+    package = inputs.claude-code.packages.${pkgs.stdenv.hostPlatform.system}.default;
     settings = { };
   };
 }
