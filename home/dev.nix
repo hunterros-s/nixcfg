@@ -19,6 +19,11 @@ in
     rustfmt
   ]);
 
+  programs.gh = {
+    enable = true;
+    settings.git_protocol = "ssh";
+  };
+
   programs.claude-code = {
     enable = true;
     package = inputs.claude-code.packages.${pkgs.stdenv.hostPlatform.system}.default;
