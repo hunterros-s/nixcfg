@@ -6,6 +6,8 @@ in
   imports = [
     # Copied from /etc/nixos/machine.nix on the Mac; holds its filesystem UUIDs.
     ./machine.nix
+    ./desktop.nix
+    ./keyboard.nix
   ];
 
   aurora.update.flake = "/home/hunter/nixcfg#darwin";

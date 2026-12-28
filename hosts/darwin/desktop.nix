@@ -1,0 +1,57 @@
+# What a bare niri session lacks: Touch ID unlock, basic apps, fonts.
+{ config, pkgs, ... }:
+{
+  # Aurora already offers Touch ID to sudo and polkit. In swaylock the password
+  # goes first, so typing it never waits on the sensor: press Enter on an empty
+  # prompt, then touch.
+  security.pam.services.swaylock = {
+    fprintAuth = true;
+    rules.auth.fprintd.order = config.security.pam.services.swaylock.rules.auth.unix.order + 50;
+  };
+
+  services = {
+    gvfs.enable = true; # trash, network shares and phones in Nautilus
+    udisks2.enable = true;
+  };
+
+  environment.systemPackages = with pkgs; [
+    loupe
+    mpv
+    nautilus
+    papers
+  ];
+
+  fonts.packages = with pkgs; [
+    noto-fonts
+    noto-fonts-cjk-sans
+    noto-fonts-color-emoji
+  ];
+
+  # System-wide, so ~/.config/mimeapps.list stays writable by apps.
+  xdg.mime.defaultApplications = {
+    "text/html" = "firefox.desktop";
+    "x-scheme-handler/http" = "firefox.desktop";
+    "x-scheme-handler/https" = "firefox.desktop";
+    "inode/directory" = "org.gnome.Nautilus.desktop";
+    "application/pdf" = "org.gnome.Papers.desktop";
+    "image/png" = "org.gnome.Loupe.desktop";
+    "image/jpeg" = "org.gnome.Loupe.desktop";
+    "image/webp" = "org.gnome.Loupe.desktop";
+    "image/gif" = "org.gnome.Loupe.desktop";
+    "video/mp4" = "mpv.desktop";
+    "video/webm" = "mpv.desktop";
+    "video/x-matroska" = "mpv.desktop";
+  };
+
+  # Lets the battery panel switch the automatic keyboard light without a password.
+  security.polkit.extraConfig = ''
+    polkit.addRule(function(action, subject) {
+      if (action.id == "org.freedesktop.systemd1.manage-units" &&
+          action.lookup("unit") == "aurora-kbd-light.service" &&
+          ["start", "stop"].indexOf(action.lookup("verb")) >= 0 &&
+          subject.local && subject.active && subject.isInGroup("wheel")) {
+        return polkit.Result.YES;
+      }
+    });
+  '';
+}
