@@ -26,6 +26,34 @@ let
     '';
   };
 
+  # The first session after boot starts without a login, but locked: greetd leaves
+  # the marker (hosts/darwin/nixos.nix) and the shell locks when it sees it.
+  # This makes sure something did.
+  lockAtLogin = pkgs.writeShellApplication {
+    name = "lock-at-login";
+    runtimeInputs = [
+      pkgs.coreutils
+      pkgs.quickshell
+      pkgs.swaylock
+    ];
+    text = ''
+      # PAM starts the keyring but leaves it uninitialised, and then unlocking the
+      # screen could not open it.
+      timeout 3 /run/wrappers/bin/gnome-keyring-daemon --start --components=secrets >/dev/null || true
+
+      [ -e "$XDG_RUNTIME_DIR/quickshell-locked" ] || exit 0
+      while [ "$SECONDS" -lt 8 ]; do
+        if [ "$(timeout 1 qs -c default ipc call lock secure 2>/dev/null)" = true ]; then
+          exit 0
+        fi
+        # Unlocked already.
+        [ -e "$XDG_RUNTIME_DIR/quickshell-locked" ] || exit 0
+        sleep 0.2
+      done
+      exec swaylock -f
+    '';
+  };
+
   # A locked Mac nobody is using does not need its screen on.
   screenOffIfLocked = pkgs.writeShellScript "screen-off-if-locked" ''
     if [ -e "$XDG_RUNTIME_DIR/quickshell-locked" ]; then
@@ -35,6 +63,7 @@ let
 in
 {
   home.packages = with pkgs; [
+    lockAtLogin
     lockScreen
     brightnessctl
     firefox
@@ -86,7 +115,6 @@ in
   };
 
   services = {
-    polkit-gnome.enable = true;
     swayidle = {
       enable = true;
       events = {

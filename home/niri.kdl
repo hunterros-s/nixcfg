@@ -61,6 +61,7 @@ hotkey-overlay {
 
 screenshot-path "~/Pictures/Screenshots/%Y-%m-%d %H-%M-%S.png"
 
+spawn-at-startup "lock-at-login"
 spawn-sh-at-startup "exec swaybg -m fill -i ~/wallpapers/wallpaper.jpg"
 
 binds {

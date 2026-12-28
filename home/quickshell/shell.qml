@@ -9,4 +9,5 @@ ShellRoot {
     Osd {}
     NotificationPopups {}
     Lock {}
+    AdminPrompt {}
 }

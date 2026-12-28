@@ -61,7 +61,18 @@ in
     greetd = {
       enable = true;
       useTextGreeter = true;
-      settings.default_session.command = "${pkgs.tuigreet}/bin/tuigreet --time --remember --cmd niri-session";
+      settings = {
+        # The disk password comes first at boot, so go straight to the lock screen
+        # instead of a login. Logging out still ends up at the greeter.
+        initial_session = {
+          user = "hunter";
+          command = "${pkgs.writeShellScript "locked-session" ''
+            ${pkgs.coreutils}/bin/touch "$XDG_RUNTIME_DIR/quickshell-locked" || exit 1
+            exec niri-session
+          ''}";
+        };
+        default_session.command = "${pkgs.tuigreet}/bin/tuigreet --time --remember --cmd niri-session";
+      };
     };
     power-profiles-daemon.enable = true;
     tailscale.enable = true;

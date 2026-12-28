@@ -9,6 +9,23 @@
     rules.auth.fprintd.order = config.security.pam.services.swaylock.rules.auth.unix.order + 50;
   };
 
+  # Same order for admin prompts: home/quickshell/AdminPrompt.qml relies on it.
+  systemd.services."polkit-agent-helper@".serviceConfig.SuccessExitStatus = "SIGTERM";
+  security.pam.services.polkit-1.rules.auth =
+    let
+      unix = config.security.pam.services.polkit-1.rules.auth.unix.order;
+    in
+    {
+      # Tells the prompt that the password was refused.
+      touchid-notice = {
+        order = unix + 49;
+        control = "optional";
+        modulePath = "${pkgs.pam}/lib/security/pam_echo.so";
+        args = [ "Trying Touch ID" ];
+      };
+      fprintd.order = unix + 50;
+    };
+
   # Touch ID on its own, for the Quickshell lock screen (home/quickshell/Lock.qml).
   security.pam.services.quickshell-fingerprint.text = ''
     auth required ${config.services.fprintd.package}/lib/security/pam_fprintd.so max-tries=1 timeout=90
@@ -58,6 +75,17 @@
       if (action.id == "org.freedesktop.systemd1.manage-units" &&
           action.lookup("unit") == "aurora-kbd-light.service" &&
           ["start", "stop"].indexOf(action.lookup("verb")) >= 0 &&
+          subject.local && subject.active && subject.isInGroup("wheel")) {
+        return polkit.Result.YES;
+      }
+    });
+
+    // Lets the admin prompt give up on Touch ID when a password is typed.
+    // Stopping a helper can only ever refuse a request.
+    polkit.addRule(function(action, subject) {
+      if (action.id == "org.freedesktop.systemd1.manage-units" &&
+          /^polkit-agent-helper@[^/]*\.service$/.test(action.lookup("unit")) &&
+          action.lookup("verb") == "stop" &&
           subject.local && subject.active && subject.isInGroup("wheel")) {
         return polkit.Result.YES;
       }

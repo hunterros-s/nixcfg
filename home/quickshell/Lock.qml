@@ -130,7 +130,7 @@ Scope {
                 root.release();
             } else if (result === PamResult.Error) {
                 // Timed out, asleep or unavailable.
-                if (!needsPassword && (prompted || retries++ < 5))
+                if (!needsPassword && (prompted || retries++ < 15))
                     retry.start();
             } else {
                 retries = 0;
