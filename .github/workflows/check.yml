@@ -1,0 +1,27 @@
+# Evaluates every machine, so an update that breaks one shows up here.
+name: check
+on:
+  push:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  evaluate:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: aspire
+            attr: nixosConfigurations.aspire.config.system.build.toplevel
+          - name: darwin
+            attr: nixosConfigurations.darwin.config.system.build.toplevel
+          - name: hunter
+            attr: homeConfigurations.hunter.activationPackage
+          - name: hunterross
+            attr: homeConfigurations.hunterross.activationPackage
+    name: ${{ matrix.name }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: cachix/install-nix-action@v31
+      - run: nix eval --raw --no-update-lock-file ".#${{ matrix.attr }}.drvPath"
