@@ -1,11 +1,8 @@
 { pkgs, ... }:
-let
-  user = import ../../users/hunter.nix;
-in
 {
   imports = [
     ./hardware-configuration.nix
-    ./steamos.nix
+    ../common.nix
   ];
 
   boot.loader.systemd-boot.enable = true;
@@ -27,48 +24,9 @@ in
     };
   };
 
-  time.timeZone = "America/New_York";
-  i18n.defaultLocale = "en_US.UTF-8";
-
-  users.users.hunter = {
-    isNormalUser = true;
-    description = user.fullName;
-    extraGroups = [ "wheel" ] ++ (user.extraGroups or [ ]);
-    shell = pkgs.zsh;
-    openssh.authorizedKeys.keys = user.sshKeys or [ ];
-  };
-
-  nix = {
-    settings = {
-      experimental-features = [
-        "nix-command"
-        "flakes"
-      ];
-      auto-optimise-store = true;
-      flake-registry = "";
-      extra-substituters = [ "https://cache.numtide.com" ];
-      extra-trusted-public-keys = [
-        "niks3.numtide.com-1:DTx8wZduET09hRmMtKdQDxNNthLQETkc/yaX7M4qK0g="
-      ];
-    };
-
-    channel.enable = false;
-
-    gc = {
-      automatic = true;
-      dates = "weekly";
-      options = "--delete-older-than 14d";
-    };
-  };
-
-  programs = {
-    nix-ld.enable = true;
-    zsh.enable = true;
-  };
+  nix.channel.enable = false;
 
   services = {
-    tailscale.enable = true;
-
     openssh = {
       enable = true;
       openFirewall = false;
@@ -93,11 +51,8 @@ in
       HandleLidSwitch = "ignore";
       HandleLidSwitchExternalPower = "ignore";
       HandleLidSwitchDocked = "ignore";
-      # logind AllowSuspend= is the ONLY thing logind enforces when something
-      # asks it to suspend (Steam Deck-UI Sleep button → logind Suspend()).
-      # These were previously set under systemd.sleep.settings (sleep.conf),
-      # which systemd-logind never reads — so AllowSuspend stayed "yes", the
-      # Deck UI kept its Sleep entry, and a suspend left the box unwakeable.
+      # logind checks these itself and ignores systemd.sleep.settings, so both are
+      # needed. A suspended aspire cannot be woken remotely.
       AllowSuspend = "no";
       AllowHibernation = "no";
       AllowHybridSleep = "no";
@@ -105,9 +60,7 @@ in
     };
   };
 
-  # Belt-and-braces: also tell systemd-sleep itself not to act. (Masking the
-  # targets does NOT reliably stop logind-suspend — nixpkgs#79437/#354385 —
-  # which is why logind settings above are the primary mechanism.)
+  # Also stop systemd-sleep itself.
   systemd.sleep.settings.Sleep = {
     AllowSuspend = "no";
     AllowHibernation = "no";

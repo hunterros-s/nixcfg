@@ -13,10 +13,6 @@
       url = "github:earendil-works/pi/stable";
       inputs.nixpkgs.follows = "nixpkgs-unstable";
     };
-    jovian-nixos = {
-      url = "github:Jovian-Experiments/Jovian-NixOS";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
     # Keep Aurora's own nixpkgs: its binary cache only covers that pin.
     aurora.url = "github:aurora-silicon/nixos-aurora/channel-testing";
     home-manager-aurora = {
@@ -54,6 +50,7 @@
           modules = [
             {
               imports = [
+                ./home/authorized-keys.nix
                 ./home/base.nix
                 ./home/dev.nix
                 ./home/desktop.nix
@@ -81,6 +78,7 @@
           modules = [
             {
               imports = [
+                ./home/authorized-keys.nix
                 ./home/base.nix
                 ./home/dev.nix
               ];
@@ -99,23 +97,6 @@
           ./hosts/aspire/nixos.nix
           { nixpkgs.pkgs = linuxPkgs; }
           home-manager.nixosModules.home-manager
-          {
-            home-manager = {
-              useGlobalPkgs = true;
-              useUserPackages = true;
-              backupFileExtension = "backup";
-              extraSpecialArgs = { inherit inputs; };
-              users.hunter = {
-                imports = [
-                  ./home/base.nix
-                  ./home/dev.nix
-                ];
-
-                home.username = "hunter";
-                home.homeDirectory = "/home/hunter";
-              };
-            };
-          }
         ];
       };
 
@@ -136,24 +117,7 @@
             ];
           }
           inputs.home-manager-aurora.nixosModules.home-manager
-          {
-            home-manager = {
-              useGlobalPkgs = true;
-              useUserPackages = true;
-              backupFileExtension = "backup";
-              extraSpecialArgs = { inherit inputs; };
-              users.hunter = {
-                imports = [
-                  ./home/base.nix
-                  ./home/dev.nix
-                  ./home/niri.nix
-                ];
-
-                home.username = "hunter";
-                home.homeDirectory = "/home/hunter";
-              };
-            };
-          }
+          { home-manager.users.hunter.imports = [ ./home/niri.nix ]; }
         ];
       };
     };
