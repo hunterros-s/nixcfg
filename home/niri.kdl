@@ -1,6 +1,9 @@
 // https://niri-wm.github.io/niri/Configuration:-Introduction
 
 input {
+    // The Touch ID sensor is the power button: a press locks (see binds).
+    disable-power-key-handling
+
     keyboard {
         repeat-delay 400
         repeat-rate 50
@@ -70,7 +73,8 @@ binds {
     Mod+Q repeat=false { close-window; }
     Alt+V { toggle-window-floating; }
     Mod+O repeat=false { toggle-overview; }
-    Mod+Escape { spawn "swaylock"; }
+    Mod+Escape { spawn "lock-screen"; }
+    XF86PowerOff { spawn "lock-screen"; }
     Mod+Shift+E { quit; }
 
     Mod+H { focus-column-left; }

@@ -5,9 +5,37 @@ let
     ${pkgs.niri}/bin/niri validate -c ${./niri.kdl}
     cp ${./niri.kdl} $out
   '';
+  # Returns once the screen is really locked, which sleep has to wait for.
+  # swaylock is only the fallback for when the shell is not running.
+  lockScreen = pkgs.writeShellApplication {
+    name = "lock-screen";
+    runtimeInputs = [
+      pkgs.coreutils
+      pkgs.quickshell
+      pkgs.swaylock
+    ];
+    text = ''
+      ipc() { timeout 2 qs -c default ipc call lock "$1"; }
+      if ipc lock; then
+        for _ in {1..20}; do
+          [ "$(ipc secure)" = true ] && exit 0
+          sleep 0.1
+        done
+      fi
+      exec swaylock -f
+    '';
+  };
+
+  # A locked Mac nobody is using does not need its screen on.
+  screenOffIfLocked = pkgs.writeShellScript "screen-off-if-locked" ''
+    if [ -e "$XDG_RUNTIME_DIR/quickshell-locked" ]; then
+      ${pkgs.niri}/bin/niri msg action power-off-monitors
+    fi
+  '';
 in
 {
   home.packages = with pkgs; [
+    lockScreen
     brightnessctl
     firefox
     overskride
@@ -61,11 +89,22 @@ in
     polkit-gnome.enable = true;
     swayidle = {
       enable = true;
-      events.before-sleep = "${pkgs.swaylock}/bin/swaylock -f";
+      events = {
+        before-sleep = "${lockScreen}/bin/lock-screen";
+        lock = "${lockScreen}/bin/lock-screen";
+      };
       timeouts = [
         {
+          timeout = 60;
+          command = "${screenOffIfLocked}";
+        }
+        {
           timeout = 600;
-          command = "${pkgs.swaylock}/bin/swaylock -f";
+          command = "${lockScreen}/bin/lock-screen";
+        }
+        {
+          timeout = 660;
+          command = "${pkgs.niri}/bin/niri msg action power-off-monitors";
         }
       ];
     };

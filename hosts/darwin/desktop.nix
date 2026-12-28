@@ -9,6 +9,15 @@
     rules.auth.fprintd.order = config.security.pam.services.swaylock.rules.auth.unix.order + 50;
   };
 
+  # Touch ID on its own, for the Quickshell lock screen (home/quickshell/Lock.qml).
+  security.pam.services.quickshell-fingerprint.text = ''
+    auth required ${config.services.fprintd.package}/lib/security/pam_fprintd.so max-tries=1 timeout=90
+    account required ${pkgs.pam}/lib/security/pam_permit.so
+  '';
+
+  # The Touch ID sensor is the power button; niri makes a short press lock.
+  services.logind.settings.Login.HandlePowerKey = "ignore";
+
   services = {
     gvfs.enable = true; # trash, network shares and phones in Nautilus
     udisks2.enable = true;

@@ -8,4 +8,5 @@ ShellRoot {
     }
     Osd {}
     NotificationPopups {}
+    Lock {}
 }
