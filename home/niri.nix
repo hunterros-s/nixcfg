@@ -99,10 +99,14 @@ in
   programs.ghostty = {
     enable = true;
     # Cmd+C and Cmd+V arrive as these; see hosts/darwin/keyboard.nix.
-    settings.keybind = [
-      "ctrl+insert=copy_to_clipboard"
-      "shift+insert=paste_from_clipboard"
-    ];
+    settings = {
+      # niri blurs what shows through (niri.kdl).
+      background-opacity = 0.85;
+      keybind = [
+        "ctrl+insert=copy_to_clipboard"
+        "shift+insert=paste_from_clipboard"
+      ];
+    };
   };
 
   dconf.settings."org/gnome/desktop/interface".color-scheme = "prefer-dark";
@@ -120,7 +124,11 @@ in
 
   fonts.fontconfig.enable = true;
 
-  programs.fuzzel.enable = true;
+  programs.fuzzel = {
+    enable = true;
+    # The default background, slightly see-through for the blur.
+    settings.colors.background = "fdf6e3eb";
+  };
   programs.swaylock = {
     enable = true;
     settings.color = "1a1a1a";

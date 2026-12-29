@@ -1,6 +1,7 @@
 // A panel under a bar item that stays open while the pointer is on either.
 import QtQuick
 import Quickshell
+import Quickshell.Wayland
 
 PopupWindow {
     id: root
@@ -17,6 +18,10 @@ PopupWindow {
     color: "transparent"
     implicitWidth: 240
     implicitHeight: column.implicitHeight + 24
+    BackgroundEffect.blurRegion: Region {
+        item: panel
+        radius: panel.radius
+    }
     anchor.window: bar
     anchor.onAnchoring: {
         const pos = owner.mapToItem(null, owner.width / 2 - width / 2, 0);
@@ -41,9 +46,10 @@ PopupWindow {
     }
 
     Rectangle {
+        id: panel
         anchors.fill: parent
         radius: 8
-        color: Theme.bg
+        color: Theme.glass
         border.color: Theme.surface
 
         HoverHandler {

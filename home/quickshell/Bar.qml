@@ -15,7 +15,11 @@ PanelWindow {
 
     screen: modelData
     implicitHeight: Theme.barHeight
-    color: Theme.bg
+    color: Theme.glass
+    BackgroundEffect.blurRegion: Region {
+        width: root.width
+        height: root.height
+    }
     anchors {
         top: true
         left: true

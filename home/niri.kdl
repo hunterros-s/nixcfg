@@ -28,6 +28,16 @@ cursor {
 
 layout {
     gaps 4
+    empty-workspace-above-first
+
+    center-focused-column "always"
+    always-center-single-column
+
+    // Room at the sides for the neighbouring columns to peek in.
+    struts {
+        left 24
+        right 24
+    }
 
     preset-column-widths {
         proportion 0.33333
@@ -46,6 +56,36 @@ layout {
 window-rule {
     geometry-corner-radius 4
     clip-to-geometry true
+}
+
+// Subtle: a small radius, and the windows that get it are nearly opaque.
+blur {
+    passes 2
+    offset 2.0
+    noise 0.01
+    saturation 1.2
+}
+
+window-rule {
+    match app-id=r#"^com\.mitchellh\.ghostty$"#
+    draw-border-with-background false
+    background-effect { blur true; }
+}
+
+// These float over windows, so blur what is behind them, not the wallpaper.
+layer-rule {
+    match namespace="^launcher$"
+    geometry-corner-radius 10
+    background-effect {
+        blur true
+        xray false
+    }
+}
+
+// Quickshell says itself which parts of its surfaces to blur.
+layer-rule {
+    match namespace="^quickshell$"
+    background-effect { xray false; }
 }
 
 window-rule {

@@ -18,7 +18,7 @@ Rectangle {
 
     implicitHeight: body.implicitHeight + 20
     radius: 8
-    color: Theme.bg
+    color: Theme.glass
     border.color: critical ? Theme.bad : Theme.surface
 
     HoverHandler {

@@ -9,6 +9,8 @@ Singleton {
     readonly property int barHeight: 36
     readonly property int notchWidth: 220
     readonly property color bg: "#1a1a1a"
+    // bg, slightly see-through where niri blurs behind it.
+    readonly property color glass: "#e61a1a1a"
     readonly property color surface: "#2e2e2e"
     readonly property color text: "#e6e6e6"
     readonly property color dim: "#808080"

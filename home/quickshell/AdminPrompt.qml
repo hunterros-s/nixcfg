@@ -142,13 +142,18 @@ Scope {
             color: "#99000000"
             WlrLayershell.layer: WlrLayer.Overlay
             WlrLayershell.keyboardFocus: WlrKeyboardFocus.Exclusive
+            BackgroundEffect.blurRegion: Region {
+                item: card
+                radius: card.radius
+            }
 
             Rectangle {
+                id: card
                 anchors.centerIn: parent
                 width: 400
                 height: content.implicitHeight + 48
                 radius: 12
-                color: Theme.bg
+                color: Theme.glass
                 border.color: Theme.surface
 
                 Column {

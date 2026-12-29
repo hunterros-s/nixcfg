@@ -70,11 +70,16 @@ Scope {
             color: "transparent"
             mask: Region {}
             WlrLayershell.layer: WlrLayer.Overlay
+            BackgroundEffect.blurRegion: Region {
+                item: pill
+                radius: pill.radius
+            }
 
             Rectangle {
+                id: pill
                 anchors.fill: parent
                 radius: 10
-                color: Theme.bg
+                color: Theme.glass
 
                 Text {
                     x: 16

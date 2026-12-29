@@ -2,8 +2,30 @@
 import QtQuick
 import Quickshell
 import Quickshell.Services.Notifications
+import Quickshell.Wayland
 
 PanelWindow {
+    id: root
+
+    // Counts card changes, so the blur regions below look the cards up again.
+    property int revision: 0
+
+    // Blur each card, not the gaps between them.
+    component CardBlur: Region {
+        required property int index
+        item: root.revision, cards.itemAt(index)
+        radius: 8
+    }
+
+    // One for each card Notifs.popups can hold.
+    BackgroundEffect.blurRegion: Region {
+        CardBlur { index: 0 }
+        CardBlur { index: 1 }
+        CardBlur { index: 2 }
+        CardBlur { index: 3 }
+        CardBlur { index: 4 }
+    }
+
     visible: Notifs.popups.length > 0
     anchors {
         top: true
@@ -24,6 +46,9 @@ PanelWindow {
         spacing: 8
 
         Repeater {
+            id: cards
+            onItemAdded: root.revision++
+            onItemRemoved: root.revision++
             // Keeps existing cards, and their timers, when the list changes.
             model: ScriptModel {
                 values: Notifs.popups
