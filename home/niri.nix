@@ -84,6 +84,18 @@ in
   # Restart the bar when its files change; the unit itself stays the same.
   systemd.user.services.quickshell.Unit.X-Restart-Triggers = [ "${./quickshell}" ];
 
+  # For WebGPU, which Firefox only runs in software here. All three features are
+  # needed: without the ANGLE ones, WebGPU canvases stay blank. The unsafe flag
+  # skips GPU safety checks, so Firefox stays the default browser.
+  programs.chromium = {
+    enable = true;
+    commandLineArgs = [
+      "--ozone-platform=wayland"
+      "--enable-unsafe-webgpu"
+      "--enable-features=Vulkan,VulkanFromANGLE,DefaultANGLEVulkan"
+    ];
+  };
+
   programs.ghostty = {
     enable = true;
     # Cmd+C and Cmd+V arrive as these; see hosts/darwin/keyboard.nix.
