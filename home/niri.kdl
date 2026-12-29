@@ -105,14 +105,13 @@ spawn-at-startup "lock-at-login"
 spawn-sh-at-startup "exec swaybg -m fill -i ~/wallpapers/wallpaper.jpg"
 
 binds {
-    // Cmd+A C F T V W X Z go to apps (hosts/darwin/keyboard.nix), so the
-    // actions on those letters are on Option.
+    // As on macOS: Cmd+A C F R S T V W X Z go to apps (hosts/darwin/keyboard.nix),
+    // and Ctrl+Cmd changes a window's shape.
     Mod+Shift+Slash { show-hotkey-overlay; }
 
     Mod+Return { spawn "ghostty"; }
     Mod+Space { spawn "fuzzel"; }
     Mod+Q repeat=false { close-window; }
-    Alt+V { toggle-window-floating; }
     Mod+O repeat=false { toggle-overview; }
     Mod+Escape { spawn "lock-screen"; }
     XF86PowerOff { spawn "lock-screen"; }
@@ -145,29 +144,30 @@ binds {
     Mod+7 { focus-workspace 7; }
     Mod+8 { focus-workspace 8; }
     Mod+9 { focus-workspace 9; }
-    Mod+Shift+1 { move-column-to-workspace 1; }
-    Mod+Shift+2 { move-column-to-workspace 2; }
-    Mod+Shift+3 { move-column-to-workspace 3; }
-    Mod+Shift+4 { move-column-to-workspace 4; }
-    Mod+Shift+5 { move-column-to-workspace 5; }
-    Mod+Shift+6 { move-column-to-workspace 6; }
-    Mod+Shift+7 { move-column-to-workspace 7; }
-    Mod+Shift+8 { move-column-to-workspace 8; }
-    Mod+Shift+9 { move-column-to-workspace 9; }
+    Mod+Ctrl+1 { move-column-to-workspace 1; }
+    Mod+Ctrl+2 { move-column-to-workspace 2; }
+    Mod+Ctrl+3 { move-column-to-workspace 3; }
+    Mod+Ctrl+4 { move-column-to-workspace 4; }
+    Mod+Ctrl+5 { move-column-to-workspace 5; }
+    Mod+Ctrl+6 { move-column-to-workspace 6; }
+    Mod+Ctrl+7 { move-column-to-workspace 7; }
+    Mod+Ctrl+8 { move-column-to-workspace 8; }
+    Mod+Ctrl+9 { move-column-to-workspace 9; }
 
-    Mod+R { switch-preset-column-width; }
-    Alt+F { maximize-column; }
-    Alt+Shift+F { fullscreen-window; }
-    Alt+C { center-column; }
-    Alt+W { toggle-column-tabbed-display; }
+    Mod+Ctrl+F { fullscreen-window; }
+    Mod+Ctrl+M { maximize-column; }
+    Mod+Ctrl+C { center-column; }
+    Mod+Ctrl+V { toggle-window-floating; }
+    Mod+Ctrl+T { toggle-column-tabbed-display; }
+    Mod+Ctrl+R { switch-preset-column-width; }
     Mod+Minus { set-column-width "-10%"; }
     Mod+Equal { set-column-width "+10%"; }
     Mod+BracketLeft { consume-or-expel-window-left; }
     Mod+BracketRight { consume-or-expel-window-right; }
 
     // The Mac keyboard has no Print key.
-    Mod+S { screenshot; }
-    Mod+Shift+S { screenshot-screen; }
+    Mod+Shift+3 { screenshot-screen; }
+    Mod+Shift+4 { screenshot; }
 
     // F3 and F4.
     XF86LaunchA repeat=false { toggle-overview; }
